@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciderbell</title>
+<style>
+html, body { margin: 0; height: 100%; background: #17121f; overflow: hidden; }
+canvas { display: block; touch-action: none; outline: none; }
+#load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center;
+  color: #fff6df; font: 16px/1.6 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  background: linear-gradient(#3b315f 0 28%, #5b4a86 28% 48%, #8a5a94 48% 64%, #c9708a 64% 78%, #ee9a78 78% 90%, #ffcf8f 90%); transition: opacity .6s; }
+#load.gone { opacity: 0; pointer-events: none; }
+#load img { width: 126px; height: 126px; image-rendering: pixelated; transform-origin: 50% 0; animation: ring 2.4s ease-in-out infinite; }
+#load h1 { margin: 0; font-size: 34px; line-height: 1.1; text-shadow: 0 3px 0 #4a2430; }
+#load p { margin: 0; max-width: 34em; text-shadow: 0 1px 0 #4a2430; }
+#track { width: min(320px, 70vw); height: 14px; border: 3px solid #4a2430; background: #2b2140; }
+#bar { height: 100%; width: 0; background: #f3b53c; }
+@keyframes ring { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { #load img { animation: none; } }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="load">
+  <img src="index.icon.png" alt="">
+  <h1>Ciderbell 果铃镇</h1>
+  <div id="track"><div id="bar"></div></div>
+  <p id="say">The train is coming in… 火车进站了……</p>
+</div>
+<script src="index.js"></script>
+<script>
+{
+  const load = document.getElementById("load"), bar = document.getElementById("bar"), say = document.getElementById("say");
+  const stop = text => { say.textContent = text; };
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) {
+    stop("This browser can't run the game. Missing: " + missing.join(", "));
+  } else {
+    new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8494332,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+      onProgress: (now, all) => { if (all > 0) bar.style.width = Math.round(100 * now / all) + "%"; },
+    }).then(() => { load.classList.add("gone"); setTimeout(() => load.remove(), 700); document.getElementById("canvas").focus(); },
+      e => stop("The game couldn't start: " + (e.message || e)));
+  }
+}
+</script>
+</body>
+</html>
+
